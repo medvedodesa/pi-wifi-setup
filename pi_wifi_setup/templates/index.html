@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>WiFi Setup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+  :root {
+    --bg: #0f0f0f; --surface: #1a1a1a; --border: #2e2e2e;
+    --accent: #00e5a0; --accent-dim: #00a872; --danger: #ff4757;
+    --text: #e8e8e8; --text-dim: #666;
+    --mono: 'IBM Plex Mono', monospace; --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans);
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px; }
+  body::before { content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none; z-index: 0; }
+  .container { position: relative; z-index: 1; width: 100%; max-width: 420px; }
+  .header { margin-bottom: 32px; }
+  .logo { font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .logo::before { content: ''; display: inline-block; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+  h1 { font-family: var(--mono); font-size: 22px; font-weight: 600;
+    color: var(--text); line-height: 1.2; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 24px; margin-bottom: 16px; }
+  .card-title { font-family: var(--mono); font-size: 10px; font-weight: 500;
+    color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .network-list { list-style: none; margin-bottom: 16px; }
+  .network-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border: 1px solid transparent; border-radius: 3px; cursor: pointer;
+    transition: all 0.15s; margin-bottom: 4px; }
+  .network-item:hover { background: rgba(0,229,160,0.04); border-color: var(--border); }
+  .network-item input[type="radio"] { display: none; }
+  .network-item.selected { background: rgba(0,229,160,0.07); border-color: var(--accent-dim); }
+  .signal-bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; flex-shrink: 0; }
+  .signal-bars span { display: block; width: 4px; background: var(--border); border-radius: 1px; }
+  .signal-bars span:nth-child(1) { height: 4px; }
+  .signal-bars span:nth-child(2) { height: 7px; }
+  .signal-bars span:nth-child(3) { height: 11px; }
+  .signal-bars span:nth-child(4) { height: 16px; }
+  .signal-bars.bars-1 span:nth-child(1) { background: var(--accent); }
+  .signal-bars.bars-2 span:nth-child(1), .signal-bars.bars-2 span:nth-child(2) { background: var(--accent); }
+  .signal-bars.bars-3 span:nth-child(1), .signal-bars.bars-3 span:nth-child(2),
+  .signal-bars.bars-3 span:nth-child(3) { background: var(--accent); }
+  .signal-bars.bars-4 span { background: var(--accent); }
+  .network-name { font-size: 14px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .network-lock { font-size: 12px; color: var(--text-dim); flex-shrink: 0; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .divider span { font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+    letter-spacing: 0.1em; text-transform: uppercase; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-family: var(--mono); font-size: 10px; font-weight: 500;
+    color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; }
+  input[type="text"], input[type="password"] { width: 100%; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 3px; color: var(--text);
+    font-family: var(--mono); font-size: 14px; padding: 10px 12px; outline: none;
+    transition: border-color 0.15s; }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: var(--accent-dim); }
+  input::placeholder { color: var(--text-dim); }
+  .btn { width: 100%; background: var(--accent); color: #000; border: none; border-radius: 3px;
+    font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 12px; cursor: pointer; transition: background 0.15s; margin-top: 4px; }
+  .btn:hover { background: #00ffb3; }
+  .btn:active { background: var(--accent-dim); }
+  .alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+    border-radius: 3px; font-size: 13px; margin-bottom: 16px; border: 1px solid; }
+  .alert-error { background: rgba(255,71,87,0.08); border-color: rgba(255,71,87,0.3); color: #ff8591; }
+  .alert-success { background: rgba(0,229,160,0.07); border-color: rgba(0,229,160,0.3); color: var(--accent); }
+  .alert-icon { font-size: 16px; flex-shrink: 0; line-height: 1.3; }
+  .connecting-state { text-align: center; padding: 32px 0; }
+  .spinner { width: 40px; height: 40px; border: 2px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .connecting-label { font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .connecting-ssid { font-family: var(--mono); font-size: 16px; color: var(--accent); }
+  .connecting-hint { font-size: 12px; color: var(--text-dim); margin-top: 16px; }
+  .footer { font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+    letter-spacing: 0.08em; text-align: center; padding-top: 8px; }
+  .networks-loading, .empty-networks { font-family: var(--mono); font-size: 12px;
+    color: var(--text-dim); text-align: center; padding: 12px 0; display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">WiFi Setup</div>
+    <h1>Network<br><span>Configuration</span></h1>
+  </div>
+  {% if error %}
+  <div class="alert alert-error"><span class="alert-icon">✕</span><span>{{ error }}</span></div>
+  {% endif %}
+  {% if success %}
+  <div class="alert alert-success"><span class="alert-icon">✓</span><span>{{ success }}</span></div>
+  {% endif %}
+  {% if connecting %}
+  <div class="card">
+    <div class="connecting-state" id="connectingState">
+      <div class="spinner"></div>
+      <div class="connecting-label">Connecting to</div>
+      <div class="connecting-ssid">{{ ssid }}</div>
+      <div class="connecting-hint">This may take up to 20 seconds...</div>
+    </div>
+  </div>
+  <script>
+    (function() {
+      var attempts = 0, maxAttempts = 25;
+      function checkStatus() {
+        attempts++;
+        fetch('/status').then(function(r){return r.json();}).then(function(data){
+          if (data.connected) {
+            document.getElementById('connectingState').innerHTML =
+              '<div style="font-size:40px;margin-bottom:20px">✓</div>' +
+              '<div class="connecting-label" style="color:var(--accent)">Connected!</div>' +
+              '<div class="connecting-ssid">' + data.ssid + '</div>' +
+              '<div class="connecting-hint" style="margin-top:8px">IP: ' + data.ip + '</div>' +
+              '<div class="connecting-hint">Device is resuming normal operation...</div>';
+          } else if (attempts < maxAttempts) {
+            setTimeout(checkStatus, 1500);
+          } else {
+            document.getElementById('connectingState').innerHTML =
+              '<div style="font-size:40px;margin-bottom:20px;color:var(--danger)">✕</div>' +
+              '<div class="connecting-label" style="color:var(--danger)">Connection failed</div>' +
+              '<div class="connecting-hint">Device is rebooting...</div>';
+          }
+        }).catch(function(){if(attempts<maxAttempts)setTimeout(checkStatus,1500);});
+      }
+      setTimeout(checkStatus, 2000);
+    })();
+  </script>
+  {% else %}
+  <form method="POST" action="/connect" id="wifiForm">
+    <div class="card">
+      <div class="card-title">Available Networks</div>
+      <div class="networks-loading" id="loadingMsg">Scanning...</div>
+      <div class="empty-networks" id="emptyMsg">No networks found</div>
+      <ul class="network-list" id="networkList"></ul>
+      <div class="divider"><span>or enter manually</span></div>
+      <div class="field">
+        <label for="ssidInput">Network Name (SSID)</label>
+        <input type="text" id="ssidInput" name="ssid" placeholder="Enter network name"
+               autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="passwordInput">Password</label>
+        <input type="password" id="passwordInput" name="password"
+               placeholder="Network password" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn">Connect</button>
+    </div>
+  </form>
+  <script>
+    var loadingMsg = document.getElementById('loadingMsg');
+    var emptyMsg = document.getElementById('emptyMsg');
+    var networkList = document.getElementById('networkList');
+    var ssidInput = document.getElementById('ssidInput');
+    loadingMsg.style.display = 'block';
+    fetch('/scan').then(function(r){return r.json();}).then(function(networks){
+      loadingMsg.style.display = 'none';
+      if (!networks.length) { emptyMsg.style.display = 'block'; return; }
+      networks.forEach(function(net, i) {
+        var li = document.createElement('li');
+        li.className = 'network-item';
+        li.dataset.ssid = net.ssid;
+        var barsClass = 'signal-bars bars-' + net.bars;
+        var lockIcon = net.encrypted ? '🔒' : '';
+        var radioId = 'net_' + i;
+        li.innerHTML =
+          '<input type="radio" name="_net_radio" id="' + radioId + '" value="' + net.ssid + '">' +
+          '<div class="' + barsClass + '"><span></span><span></span><span></span><span></span></div>' +
+          '<span class="network-name">' + net.ssid + '</span>' +
+          '<span class="network-lock">' + lockIcon + '</span>';
+        li.addEventListener('click', function() {
+          document.querySelectorAll('.network-item').forEach(function(el){el.classList.remove('selected');});
+          li.classList.add('selected');
+          ssidInput.value = net.ssid;
+          document.getElementById(radioId).checked = true;
+          if (net.encrypted) document.getElementById('passwordInput').focus();
+        });
+        networkList.appendChild(li);
+      });
+    }).catch(function(){ loadingMsg.style.display='none'; emptyMsg.style.display='block'; });
+  </script>
+  {% endif %}
+  <div class="footer">192.168.4.1 &nbsp;·&nbsp; VendingSetup</div>
+</div>
+</body>
+</html>

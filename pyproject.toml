@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pi-wifi-setup"
+version = "1.0.0"
+description = "WiFi configuration captive portal for Raspberry Pi — button-triggered AP + web UI"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Mikhail Shmarov", email = "inno.menu.ar@gmail.com" }
+]
+keywords = ["raspberry-pi", "wifi", "captive-portal", "iot", "networking", "setup"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: System :: Networking",
+    "Topic :: Internet",
+    "Operating System :: POSIX :: Linux",
+]
+requires-python = ">=3.9"
+dependencies = [
+    "flask>=2.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build",
+    "twine",
+]
+
+[project.urls]
+Homepage = "https://github.com/medvedodesa/pi-wifi-setup"
+Issues = "https://github.com/medvedodesa/pi-wifi-setup/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pi_wifi_setup*"]
+
+[tool.setuptools.package-data]
+pi_wifi_setup = ["templates/*.html"]
